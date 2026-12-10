@@ -128,11 +128,11 @@ export const PokeCustomizerModal: React.FC<PokeCustomizerModalProps> = ({
     }
   };
 
-  // Remover opción desde el visualizador en vivo
-  const handleRemoveOpcion = (opcId: number) => {
+  // Remover opción desde el visualizador en vivo (por índice para soportar porciones duplicadas con el mismo opcion_id)
+  const handleRemoveOpcion = (indexToRemove: number) => {
     triggerHaptic('light');
     setDecisionCamaronTomada(false);
-    setOpcionesElegidas(prev => prev.filter(item => item.opcion.opcion_id !== opcId));
+    setOpcionesElegidas(prev => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   // Validación del paso actual
@@ -204,10 +204,9 @@ export const PokeCustomizerModal: React.FC<PokeCustomizerModalProps> = ({
     const { grupo, opcionCamaron } = camaronPromptModal;
     triggerHaptic('success');
 
-    // Clonamos la opción de camarón con ID ficticio negativo para no colisionar en keys pero garantizar que viaje como 2da porción
+    // Clonamos la opción de camarón manteniendo su opcion_id real de BD (evita violar FK en pedido_item_modificadores)
     const segundaPorcion: OpcionPersonalizacion = {
       ...opcionCamaron,
-      opcion_id: -Math.abs(opcionCamaron.opcion_id * 100 + 2),
       nombre: 'Camarones (2ª porción extra)',
       precio_extra: 90,
     };
@@ -399,12 +398,12 @@ export const PokeCustomizerModal: React.FC<PokeCustomizerModalProps> = ({
                   <span style={{ color: '#788c50' }}>✓</span> Base ({plato.insumos_receta?.length || 0})
                 </span>
               )}
-              {opcionesElegidas.map(item => (
-                <span key={item.opcion.opcion_id} className="live-bowl-chip">
+              {opcionesElegidas.map((item, idx) => (
+                <span key={`${item.grupo_id}-${item.opcion.opcion_id}-${idx}`} className="live-bowl-chip">
                   {item.opcion.nombre}
                   {Number(item.opcion.precio_extra) > 0 && ` (+$${item.opcion.precio_extra})`}
                   <span
-                    onClick={() => handleRemoveOpcion(item.opcion.opcion_id)}
+                    onClick={() => handleRemoveOpcion(idx)}
                     className="live-bowl-chip-remove"
                     title="Eliminar"
                   >

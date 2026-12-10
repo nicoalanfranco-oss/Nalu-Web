@@ -704,12 +704,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             precio_unitario: precioBaseItem,
             subtotal: precioBaseItem * it.cantidad,
             notas_cocina: it.notas || null,
-            modificadores: it.modificadores.map(m => ({
-              opcion_id: m.opcion_id,
-              nombre: m.nombre,
-              precio_extra: m.precio_extra,
-              costo_extra: 0,
-            })),
+            modificadores: it.modificadores.map(m => {
+              const rawId = Number(m.opcion_id);
+              const safeOpcionId = Number.isInteger(rawId) && rawId > 0 ? rawId : null;
+              return {
+                opcion_id: safeOpcionId,
+                nombre: m.nombre,
+                precio_extra: m.precio_extra,
+                costo_extra: 0,
+              };
+            }),
           };
         }),
       };
